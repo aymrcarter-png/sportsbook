@@ -3639,7 +3639,7 @@ async function saveData(){
     // Optimistic concurrency: read + merge + write, and if another device saved in between
     // (row version changed), re-read/re-merge and retry so no write is ever silently lost.
     for(let _attempt=0; _attempt<6 && !_writeOk; _attempt++){
-    let _readVersion=null;
+    let _readVersion=null, _mergeSafe=false;
     try{
     const _mv=await sbFetch('/rest/v1/'+SUPABASE_TABLE+'?id=eq.1&select=data,version');
     if(_mv&&_mv.length){
@@ -3649,6 +3649,7 @@ async function saveData(){
       if(typeof _mr==='string'&&_mr.startsWith('DEFLATE:')){const _mj=await _lsbDecompress(_mr.slice(8));if(_mj)_ms=JSON.parse(_mj);}
       else if(typeof _mr==='string'){_ms=JSON.parse(_mr);}
       else{_ms=_mr;}
+      if(!_ms)throw new Error('could not decode current server data — aborting save to avoid clobbering it');
       if(_ms&&Array.isArray(_ms.bets)){
         if(!state.bets)state.bets=[];
         const _mi=new Set(state.bets.map(b=>String(b.id)));
@@ -3819,9 +3820,21 @@ async function saveData(){
           if(!_localSettingsDirty.has(k)&&_ms[k]!==undefined) state[k]=_ms[k];
         });
       }
+      _mergeSafe=true; // decoded + merged the server copy cleanly — safe to write on top of it
+      }else{
+        _mergeSafe=true; // row exists but has no data yet — nothing to clobber
       }
+    }else{
+      _mergeSafe=true; // row genuinely absent (first-ever save) — nothing to clobber
     }
-    }catch(_me){}
+    }catch(_me){_saveLastErr='sync read/merge failed: '+String(_me&&_me.message||_me).slice(0,60);}
+    if(!_mergeSafe){
+      // Pre-save read or decode failed. Do NOT fall through to a blind full-state overwrite —
+      // that is exactly how a stale tab reverts another device's payout. Back off and retry;
+      // if we never get a clean read, the save fails loudly (callers roll back) rather than clobbering.
+      if(_attempt<5){await new Promise(r=>setTimeout(r,200*(_attempt+1)));continue;}
+      break;
+    }
     if(state.auditLog&&state.auditLog.length>200)state.auditLog=state.auditLog.slice(-200);
     if(state.autoBackups&&state.autoBackups.length>3)state.autoBackups=state.autoBackups.slice(-3);
     const newVersion=Date.now();
