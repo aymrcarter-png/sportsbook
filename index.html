@@ -3537,6 +3537,12 @@ async function loadData(){
   if(!state.discordSettings)state.discordSettings={game:true,botw:true,rankings:true,poll:true};
   if(!state.bracketChallenges)state.bracketChallenges=[];
   populateAllSelects();
+  // State is freshly synced with the server, so reset the balance baseline / clear stale
+  // dirty flags HERE — before auto-settling — so the known-good point is the server copy.
+  // Any credits sbSettleParlays/sbSettleOpenPropBets apply below then mark their players
+  // dirty on top of this baseline and survive the next save's delta merge. (Clearing AFTER
+  // settlement discarded those credits: the payout got logged but the balance reverted.)
+  _localBalanceDirty.clear(); _snapshotBalances();
   // Auto-settle any parlays whose legs are now fully resolved (e.g. prop legs settled since last load)
   const _settleCount=()=>(state.bets||[]).filter(b=>(b.isParlay||b.isProp||(Array.isArray(b.legs)&&b.legs.length))&&b.status==='open').length;
   const _openBefore=_settleCount();
@@ -3564,9 +3570,8 @@ async function loadData(){
   safeRender(renderRaceHomeWidget,'renderRaceHomeWidget');
   // Re-sync bet feed height after all home widgets have rendered
   setTimeout(syncBetFeedHeight, 350);
-  // State is freshly synced with the server: reset the balance baseline and clear any
-  // stale dirty flags so the next save's delta merge starts from this known-good point.
-  _localBalanceDirty.clear(); _snapshotBalances();
+  // NOTE: baseline/dirty reset now happens BEFORE auto-settle (above), not here — clearing
+  // it after settlement wiped out the payout credits sbSettleParlays had just applied.
   }finally{_loadInProgress=false;}
 }
 
