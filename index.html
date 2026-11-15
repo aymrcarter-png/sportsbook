@@ -4248,8 +4248,14 @@ function _schEntryResult(e){
   if((!e.home||!e.away)&&e.matchup){const p=e.matchup.split(' vs ');e.home=(p[0]||'').trim();e.away=(p[1]||'').trim();}
   const es=e.season||'Season 1';
   const cands=(state.leagueResults||[]).filter(r=>((r.winner===e.home&&r.loser===e.away)||(r.winner===e.away&&r.loser===e.home))&&((r.season||'Season 1')===es));
-  if(cands.length<=1)return cands[0]||null;
-  return cands.find(r=>r.week&&e.week&&r.week===e.week)||cands.find(r=>!r.week||!e.week)||cands[0];
+  if(!cands.length)return null;
+  // Prefer a result from the SAME week. Only fall back to a week-agnostic match when the
+  // entry or the result has no week (legacy data) — never pin a different-week result onto
+  // this row, or a regular-season game gets shown on a conference-championship rematch of the
+  // same two teams. (Two weeks both present but unequal => not played.)
+  const exact=cands.find(r=>r.week&&e.week&&String(r.week)===String(e.week));
+  if(exact)return exact;
+  return cands.find(r=>!r.week||!e.week)||null;
 }
 function renderSchedule(){
   const weeksEl=document.getElementById('home-sch-weeks');
@@ -6905,7 +6911,12 @@ function sbRenderSettle(){
       // Mark the matching schedule entry complete (by teams; by week when both have one).
       const _cs=_curSeason();
       const _cands=(state.schedule||[]).filter(function(e){if(!e.home&&e.matchup){const p=e.matchup.split(' vs ');e.home=p[0]?.trim();e.away=p[1]?.trim();}return((e.home===game.home&&e.away===game.away)||(e.home===game.away&&e.away===game.home))&&((e.season||'Season 1')===_cs);});
-      const _sch=_cands.find(function(e){return e.week&&_gameWeek&&e.week===_gameWeek;})||_cands.find(function(e){return e.status!=='complete';})||_cands[0];
+      // Only mark the SAME-week entry complete. Fall back to a week-agnostic entry solely
+      // when this game or the entry has no week — otherwise settling a regular-season game
+      // would wrongly complete a conference-championship rematch of the same two teams.
+      const _sch=_cands.find(function(e){return e.week&&_gameWeek&&String(e.week)===String(_gameWeek);})
+        ||_cands.find(function(e){return (!e.week||!_gameWeek)&&e.status!=='complete';})
+        ||_cands.find(function(e){return !e.week||!_gameWeek;});
       if(_sch)_sch.status='complete';
       if(game.homeScore!==game.awayScore){
         const _homeWon=game.homeScore>game.awayScore;
