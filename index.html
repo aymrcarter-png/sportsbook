@@ -7076,10 +7076,23 @@ function sbDeleteSettledGame(gameId){
       if(_lr2){_lr2.l=Math.max(0,(_lr2.l||0)-1);_lr2.pf=Math.max(0,(_lr2.pf||0)-_ls2);_lr2.pa=Math.max(0,(_lr2.pa||0)-_ws2);}
     }
   }
+  // Mark the matching home-screen schedule matchup complete. Removing the leagueResults entry
+  // above is what otherwise makes the row snap back to "Upcoming" (the schedule shows complete
+  // when status==='complete' OR a matching result exists), so pin status explicitly here.
+  (state.schedule||[]).forEach(function(e){
+    if(!e||e.status==='complete')return;
+    let eh=e.home,ea=e.away;
+    if((!eh||!ea)&&e.matchup){const p=e.matchup.split(' vs ');eh=(p[0]||'').trim();ea=(p[1]||'').trim();}
+    const sameTeams=(eh===game.home&&ea===game.away)||(eh===game.away&&ea===game.home);
+    const sameSeason=(e.season||'Season 1')===(game.season||'Season 1');
+    const sameWeek=(e.week==null||game.week==null)||String(e.week)===String(game.week);
+    if(sameTeams&&sameSeason&&sameWeek)e.status='complete';
+  });
   state.games=state.games.filter(function(g){return g.id!=gameId;});
   if(!state.deletedGameIds)state.deletedGameIds=[];state.deletedGameIds.push(String(gameId));
   saveData();
   sbRenderSettledGames();
+  if(typeof renderHomeSch==='function')renderHomeSch();
   if(typeof prRenderCurrent==='function')prRenderCurrent();
   if(typeof leagueRenderStandings==='function')leagueRenderStandings();
   if(state.players[sbCurrentPlayer])document.getElementById('sb-cur-bal').textContent='$'+state.players[sbCurrentPlayer].balance.toLocaleString();
