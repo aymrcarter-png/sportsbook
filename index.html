@@ -1107,7 +1107,23 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 .dash-pair>section{margin:0!important;}
 .dash-pair #home-house-money{display:flex;align-items:center;justify-content:center;}
 .dash-pair .discord-sec .home-section-inner{height:100%;display:flex;flex-direction:column;justify-content:center;}
-@media(max-width:900px){.dash{column-count:1;padding:.9rem 1rem 2rem;}.dash-pair{grid-template-columns:1fr;}}
+@media(max-width:900px){
+  .dash{column-count:initial;display:flex;flex-direction:column;padding:.9rem 1rem 2rem;}
+  .dash-pair{display:contents;}
+  .dash-pair > section{margin-bottom:14px;}
+  #home-userbar{order:1;}
+  #home-lead{order:2;}
+  #home-house-money{order:3;}
+  #home-botw{order:4;}
+  #home-potw-section{order:5;}
+  #home-rankings-feed-section{order:6;}
+  #home-schedule{order:7;}
+  #home-hof{order:8;}
+  #home-poll-section{order:9;}
+  #home-featured-bets-section{order:10;}
+  .dash .discord-sec{order:11;}
+  #page-home .hero,#home-race-section{order:99;}
+}
 @media(max-width:600px){#page-home .home-section-inner{padding:1.1rem 1rem;}#home-house-money{padding:1.1rem 1rem!important;}}
 
 /* ===================== SPORTSBOOK PAGE — new design system ===================== */
