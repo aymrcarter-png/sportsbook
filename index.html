@@ -10088,7 +10088,8 @@ function _recapAutoSummary(r){
   if(r.biggestWin) parts.push(r.biggestWin.player+' cashed the biggest ticket (+$'+(r.biggestWin.toWin||0).toLocaleString()+')');
   if(r.bestParlay) parts.push(r.bestParlay.player+' hit a '+r.bestParlay.legs+'-leg parlay');
   if(r.hotStreak) parts.push(r.hotStreak.name+' is riding a '+r.hotStreak.streak+'-win heater');
-  const games=(r.weekResults&&r.weekResults.length)?r.weekResults.length:0;
+  let _wrg=r.weekResults||[];const _wrgm=_wrg.filter(x=>x.week&&r.week&&x.week===r.week);if(_wrgm.length)_wrg=_wrgm;
+  const games=_wrg.length;
   const lead = games?(games+' game'+(games!==1?'s':'')+' in the books'):'Another week down';
   if(!parts.length) return lead+'.';
   return lead+' — '+parts.slice(0,3).join(', ')+'.';
@@ -10135,10 +10136,13 @@ function renderHomeRecap(){
 
   lead.style.display='block';
 
-  // Scoreboard strip — this week's game results
+  // Scoreboard strip — this week's game results only (fall back to all if none are week-tagged)
   let scores='';
-  if(r.weekResults&&r.weekResults.length){
-    scores='<div class="espn-scorestrip">'+r.weekResults.map(res=>{
+  let _wr=r.weekResults||[];
+  const _wrMatch=_wr.filter(x=>x.week&&r.week&&x.week===r.week);
+  if(_wrMatch.length)_wr=_wrMatch;
+  if(_wr.length){
+    scores='<div class="espn-scorestrip">'+_wr.map(res=>{
       const hasScore = res.winnerScore!=null;
       return '<div class="espn-game">'+
         '<div class="espn-game-row win"><span class="espn-game-team">'+res.winner+'</span><span class="espn-game-score">'+(hasScore?res.winnerScore:'W')+'</span></div>'+
