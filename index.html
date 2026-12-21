@@ -1443,7 +1443,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
           <select id="home-bf-status" onchange="renderHomeBetFeed()" style="background:#0d220d;border:1px solid rgba(201,168,76,.2);border-radius:6px;color:#e8dcc8;font-family:'Barlow Condensed',sans-serif;font-size:12px;padding:4px 8px;"><option value="">All</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option></select>
           <select id="home-bf-type" onchange="renderHomeBetFeed()" style="background:#0d220d;border:1px solid rgba(201,168,76,.2);border-radius:6px;color:#e8dcc8;font-family:'Barlow Condensed',sans-serif;font-size:12px;padding:4px 8px;"><option value="">All types</option><option value="parlay">Parlays</option><option value="single">Singles</option></select>
         </div>
-        <div id="home-bf-list" style="flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.3) transparent;"></div>
+        <div id="home-bf-list" style="flex:1 1 auto;min-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.3) transparent;"></div>
         <div id="home-bf-empty" style="font-size:13px;color:rgba(201,168,76,0.3);font-style:italic;display:none;">No bets yet.</div>
       </div>
 
@@ -11885,8 +11885,9 @@ function apPotwRenderCurrent(){
 function renderPotw(){
   const wrap=document.getElementById('home-potw-wrap');
   const card=document.getElementById('home-potw-card');
-  if(!state.playerOfWeek){if(wrap)wrap.style.display='none';return;}
-  if(wrap)wrap.style.display='block';
+  const sec=document.getElementById('home-potw-section');
+  if(!state.playerOfWeek){if(wrap)wrap.style.display='none';if(sec)sec.style.display='none';return;}
+  if(wrap)wrap.style.display='block';if(sec)sec.style.display='';
   const p=state.playerOfWeek;
   const s=p.stats||{};
   card.innerHTML=`<div class="potw-card">
@@ -12032,11 +12033,14 @@ function renderBotw(){
   const sbWrap = document.getElementById('sb-botw-wrap');
   const sbCard = document.getElementById('sb-botw-card');
 
+  const homeSec = document.getElementById('home-botw');
   if(!botw){
     if(homeWrap)homeWrap.style.display='none';
+    if(homeSec)homeSec.style.display='none';
     if(sbWrap)sbWrap.style.display='none';
     return;
   }
+  if(homeSec)homeSec.style.display='';
 
   const cardHtml = `<div class="botw-card">
     <div class="botw-eyebrow"><span class="botw-flame">&#128293;</span> Bet of the Week</div>
