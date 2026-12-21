@@ -1107,8 +1107,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 .dash-pair>section{margin:0!important;}
 .dash-pair #home-house-money{display:flex;align-items:center;justify-content:center;}
 .dash-pair .discord-sec .home-section-inner{height:100%;display:flex;flex-direction:column;justify-content:center;}
-@media(max-width:760px){.dash-pair{grid-template-columns:1fr;}}
-@media(max-width:760px){.dash{column-count:1;padding:.8rem .9rem 2rem;}}
+@media(max-width:900px){.dash{column-count:1;padding:.9rem 1rem 2rem;}.dash-pair{grid-template-columns:1fr;}}
 @media(max-width:600px){#page-home .home-section-inner{padding:1.1rem 1rem;}#home-house-money{padding:1.1rem 1rem!important;}}
 
 /* ===================== SPORTSBOOK PAGE — new design system ===================== */
@@ -10011,7 +10010,7 @@ function renderHomeUserbar(){
 
   if(!player && !sample){
     bar.className='home-userbar logged-out';
-    bar.innerHTML='<div class="hub-in"><span class="hub-login-msg">Log in to see your balance &amp; bets</span><a class="btn-gold" onclick="showPage(\'sportsbook\')">Log In</a></div>';
+    bar.innerHTML='<div class="hub-in"><span class="hub-login-msg">Log in to see your balance &amp; bets</span><a class="btn-gold" onclick="window._fbHomeCtx=true;sbOpenLoginModal(renderHomeUserbar)">Log In</a></div>';
     return;
   }
 
