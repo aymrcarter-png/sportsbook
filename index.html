@@ -911,7 +911,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 /* TOAST NOTIFICATION */
 .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-40%);background:linear-gradient(135deg,rgba(15,50,10,.98),rgba(10,35,8,.99));border:1px solid rgba(201,168,76,.5);border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 24px rgba(0,0,0,.5);z-index:9999;opacity:0;transition:all .3s ease;pointer-events:none;white-space:nowrap;}
 .toast.show{opacity:1;transform:translate(-50%,-50%);}
-.toast-icon{font-size:1.3rem;}
+.toast-icon{display:none;}
 .toast-text{font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;color:#e8dcc8;letter-spacing:.04em;}
 .toast-sub{font-size:12px;color:rgba(201,168,76,.6);margin-top:1px;}
 
@@ -1366,8 +1366,8 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
     <p class="hero-subtitle">Sportsbook &amp; Reward Store</p>
     <div class="gold-divider"></div>
     <div class="hero-btns">
-      <button class="btn-gold" onclick="showPage('sportsbook')">&#127944; Place Bets</button>
-      <button class="btn-outline" onclick="showPage('store')">💵 Reward Store</button>
+      <button class="btn-gold" onclick="showPage('sportsbook')">Place Bets</button>
+      <button class="btn-outline" onclick="showPage('store')">Reward Store</button>
     </div>
     <div class="scroll-hint">Scroll</div>
   </section>
@@ -1396,7 +1396,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
       <h2 class="sec-title fade-in">Join the Discord</h2>
       <div class="gold-divider"></div>
       <p style="font-size:16px;color:var(--cream-dark);margin-bottom:2rem;max-width:500px;margin-left:auto;margin-right:auto;line-height:1.7;" class="fade-in">Talk trash, celebrate wins, and stay up to date on everything happening in The Legacy.</p>
-      <a href="https://discord.com/channels/807327081779691541/1242004348746338324" target="_blank" class="btn-gold fade-in" style="display:inline-flex;">&#128172; Join Discord</a>
+      <a href="https://discord.com/channels/807327081779691541/1242004348746338324" target="_blank" class="btn-gold fade-in" style="display:inline-flex;">Join Discord</a>
     </div>
   </section>
 </div><!-- /.dash-pair -->
