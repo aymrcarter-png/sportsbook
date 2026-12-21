@@ -1202,6 +1202,40 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 /* odds buttons on any page */
 .page .odds-btn{border:1px solid var(--line);border-radius:5px;color:var(--ink);}
 .page .odds-btn:hover{border-color:var(--accent);color:var(--accent-light);}
+/* store item cards */
+#page-store .page-content{max-width:1240px;}
+#page-store .store-grid{grid-template-columns:repeat(4,1fr);gap:10px;}
+@media(max-width:1100px){#page-store .store-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:820px){#page-store .store-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:540px){#page-store .store-grid{grid-template-columns:1fr;}}
+#page-store .store-item{flex-direction:column;align-items:stretch;gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;transition:border-color .15s;}
+#page-store .store-item:hover{border-color:var(--accent);}
+#page-store .store-item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;}
+#page-store .store-item-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;padding-top:8px;border-top:1px solid var(--line-soft);}
+#page-store .store-item-footer .store-item-price{font-size:17px;}
+#page-store .store-item-name{color:var(--ink);font-weight:700;font-size:15px;}
+#page-store .store-item-desc{color:var(--ink-dim);}
+#page-store .store-item-price{font-family:'Barlow Condensed',sans-serif;color:var(--accent-light);font-weight:800;}
+#page-store .store-item-stock{color:var(--ink-dim);}
+#page-store .buy-btn{background:var(--accent);color:#17140a;border:none;border-radius:5px;padding:7px 14px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;transition:background .15s;}
+#page-store .buy-btn:hover{background:var(--accent-light);}
+#page-store .buy-btn:disabled{background:rgba(201,168,76,.2);color:rgba(255,255,255,.4);cursor:not-allowed;}
+/* store quantity stepper */
+#page-store .st-qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:6px;overflow:hidden;}
+#page-store .st-qty-btn{width:30px;height:30px;background:transparent;border:none;color:var(--accent-light);font-size:17px;font-weight:700;cursor:pointer;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .12s;}
+#page-store .st-qty-btn:hover:not(:disabled){background:rgba(201,168,76,.15);}
+#page-store .st-qty-btn:disabled{color:rgba(255,255,255,.2);cursor:not-allowed;}
+#page-store .st-qty-n{min-width:30px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;}
+/* cart modal — new look */
+#st-cart-modal .st-cart-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.5rem;max-width:560px;width:94%;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.6);font-family:'Work Sans',sans-serif;}
+#st-cart-modal .st-cart-title{font-family:'Fraunces',serif;font-weight:800;letter-spacing:-.02em;font-size:1.4rem;color:#fff;}
+#st-cart-modal .st-cart-sub{font-size:13px;color:#c3d0c3;margin:2px 0 1rem;}
+#st-cart-modal .st-cart-applyall{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:1rem;}
+#st-cart-modal .st-cart-applyall .st-cart-input{flex:1;min-width:110px;}
+#st-cart-modal input,#st-cart-modal select{background:rgba(0,0,0,.3)!important;border:1px solid var(--line)!important;color:#fff!important;border-radius:6px;font-size:13px;padding:8px 10px;}
+#st-cart-modal .st-cart-total-row{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:12px;padding-top:12px;}
+#st-cart-modal .st-cart-total-label{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#c3d0c3;}
+#st-cart-modal .st-cart-total{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.5rem;color:var(--accent-light);}
 #page-sportsbook #sb-games-list .game-header{padding:6px 10px;font-size:12px;}
 #page-sportsbook #sb-games-list .odds-btn{font-size:11px;min-width:0;padding:4px 3px;}
 #page-sportsbook #sb-games-list .bet-cell{padding:4px 4px;}
@@ -2170,14 +2204,19 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 
   <!-- Cart / checkout modal -->
   <div id="st-cart-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);z-index:1000;align-items:center;justify-content:center;">
-    <div style="background:rgba(15,40,10,.98);border:1px solid rgba(201,168,76,.4);border-radius:14px;padding:1.5rem;max-width:560px;width:94%;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.6);">
-      <div style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:#e8dcc8;margin-bottom:.25rem;">Your cart</div>
-      <div style="font-size:13px;color:rgba(201,168,76,.5);margin-bottom:1rem;">Enter the player name &amp; position for each item, then check out.</div>
+    <div class="st-cart-box">
+      <div class="st-cart-title">Your cart</div>
+      <div class="st-cart-sub">Set a player &amp; position per item — or apply one to all — then check out.</div>
+      <div class="st-cart-applyall">
+        <input type="text" id="st-cart-all-name" placeholder="Player name" class="st-cart-input"/>
+        <select id="st-cart-all-pos" class="st-cart-input"></select>
+        <button class="gbtn-sm" onclick="stApplyAllCart()" style="white-space:nowrap;">Apply to all</button>
+      </div>
       <div id="st-cart-lines"></div>
-      <div id="st-cart-empty" style="display:none;font-size:14px;color:rgba(201,168,76,.5);text-align:center;padding:1.5rem 0;">Your cart is empty. Add rewards from the store.</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(201,168,76,.2);margin-top:12px;padding-top:12px;">
-        <div style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(201,168,76,.6);">Total</div>
-        <div id="st-cart-total" style="font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--gold-light);">$0</div>
+      <div id="st-cart-empty" style="display:none;font-size:14px;color:var(--ink-dim);text-align:center;padding:1.5rem 0;">Your cart is empty. Add rewards from the store.</div>
+      <div class="st-cart-total-row">
+        <div class="st-cart-total-label">Total</div>
+        <div id="st-cart-total" class="st-cart-total">$0</div>
       </div>
       <p id="st-cart-msg" class="gmsg" style="margin-top:8px;"></p>
       <div style="display:flex;gap:8px;margin-top:10px;">
@@ -8164,7 +8203,18 @@ function stResetLimits(){
 }
 function stRenderStore(){
   const grid=document.getElementById('st-store-grid'),noI=document.getElementById('st-no-items');
-  const items=state.storeItems.filter(i=>i.active);
+  let items=state.storeItems.filter(i=>i.active);
+  // TEMP PREVIEW ONLY — sample store items on the local file (never on live).
+  if(!items.length && location.protocol==='file:'){
+    items=[
+      {id:'_si1',name:'Line Veto',description:'Force the commissioner to re-draw one spread of your choice this week.',price:750,active:true},
+      {id:'_si2',name:'Double Down Token',description:'Double the payout on one winning bet (max $500 bonus).',price:1200,active:true},
+      {id:'_si3',name:'Mulligan',description:'Void one losing bet and get your wager back. One-time use.',price:1000,active:true},
+      {id:'_si4',name:'Custom Prop Request',description:"Request a custom prop bet for next week's slate.",price:400,active:true},
+      {id:'_si5',name:'Ticker Shoutout',description:'Put a custom message on the home-page ticker for a week.',price:300,active:true},
+      {id:'_si6',name:'Survivor Immunity',description:'Protection from one survivor-pool elimination.',price:1500,active:true}
+    ];
+  }
   if(!items.length){grid.innerHTML='';noI.style.display='block';return;}
   noI.style.display='none';
   grid.innerHTML=items.map(item=>{
@@ -8175,12 +8225,18 @@ function stRenderStore(){
     const maxed=item.limit>0&&(boughtByMe+inCart)>=item.limit;
     const stockLabel=item.limit>0?`${Math.max(0,item.limit-boughtByMe-inCart)} of ${item.limit} left`:'Unlimited';
     return`<div class="store-item">
+      <div class="store-item-main">
       <div class="store-item-name">${item.name}</div>
       <div class="store-item-desc">${item.description||''}</div>
       <div style="font-size:12px;color:rgba(201,168,76,0.5);">Bought ${boughtTotal} time${boughtTotal!==1?'s':''} ${boughtByMe>0?`<span class="gbadge gb-blue">You own ${boughtByMe}</span>`:''}${inCart>0?` <span class="gbadge gb-blue">${inCart} in cart</span>`:''}</div>
+      </div>
       <div class="store-item-footer">
         <div><div class="store-item-price">$${dynPrice.toLocaleString()}${dynPrice!==item.price?`<span style="font-size:10px;color:rgba(201,168,76,.35);text-decoration:line-through;margin-left:4px;">$${item.price.toLocaleString()}</span>`:''}</div><div class="store-item-stock">${maxed?'<span style="color:#ef9a9a;">Max reached</span>':stockLabel}</div></div>
-        <button class="buy-btn" onclick="stAddToCart('${item.id}')" ${maxed?'disabled':''}>${maxed?'Max reached':inCart>0?'Add more':'Add to cart'}</button>
+        <div class="st-qty">
+          <button class="st-qty-btn" onclick="stRemoveOneFromCart('${item.id}')" ${inCart>0?'':'disabled'} aria-label="Remove one">&minus;</button>
+          <span class="st-qty-n">${inCart}</span>
+          <button class="st-qty-btn" onclick="stAddToCart('${item.id}')" ${maxed?'disabled':''} aria-label="Add one">+</button>
+        </div>
       </div>
 
     </div>`;
@@ -8300,6 +8356,24 @@ function stAddToCart(itemId){
   showToast('🛒','Added to cart',item.name,2200);
 }
 
+function stRemoveOneFromCart(itemId){
+  _stSyncCartFromDOM();
+  for(let i=_stCart.length-1;i>=0;i--){ if(_stCart[i].itemId===itemId){ _stCart.splice(i,1); break; } }
+  stUpdateCartBadge();
+  stRenderStore();
+  const m=document.getElementById('st-cart-modal');
+  if(m && m.style.display==='flex') stRenderCart();
+}
+
+function stApplyAllCart(){
+  _stSyncCartFromDOM();
+  const nm=(document.getElementById('st-cart-all-name')?.value||'').trim();
+  const ps=document.getElementById('st-cart-all-pos')?.value||'';
+  if(!nm && !ps) return;
+  _stCart.forEach(l=>{ if(nm) l.playerName=nm; if(ps) l.position=ps; });
+  stRenderCart();
+}
+
 // Pull any in-progress input values back into the cart model before re-render/remove.
 function _stSyncCartFromDOM(){
   _stCart.forEach(l=>{
@@ -8320,6 +8394,8 @@ function stRenderCart(){
   const wrap=document.getElementById('st-cart-lines'), empty=document.getElementById('st-cart-empty');
   const totalEl=document.getElementById('st-cart-total'), btn=document.getElementById('st-cart-checkout-btn');
   if(!wrap)return;
+  const _allPos=document.getElementById('st-cart-all-pos');
+  if(_allPos && !_allPos.options.length) _allPos.innerHTML=_ST_POSITIONS;
   if(!_stCart.length){
     wrap.innerHTML=''; if(empty)empty.style.display='block';
     if(totalEl)totalEl.textContent='$0'; if(btn)btn.disabled=true;
