@@ -10082,6 +10082,17 @@ function hubOpenOrders(){
   if(typeof renderHomeUserbar==='function') renderHomeUserbar();
 }
 
+function _recapAutoSummary(r){
+  const parts=[];
+  if(r.bestBettor) parts.push(r.bestBettor.name+' led the book at '+(r.bestBettor.profit>=0?'+$':'-$')+Math.abs(r.bestBettor.profit).toLocaleString());
+  if(r.biggestWin) parts.push(r.biggestWin.player+' cashed the biggest ticket (+$'+(r.biggestWin.toWin||0).toLocaleString()+')');
+  if(r.bestParlay) parts.push(r.bestParlay.player+' hit a '+r.bestParlay.legs+'-leg parlay');
+  if(r.hotStreak) parts.push(r.hotStreak.name+' is riding a '+r.hotStreak.streak+'-win heater');
+  const games=(r.weekResults&&r.weekResults.length)?r.weekResults.length:0;
+  const lead = games?(games+' game'+(games!==1?'s':'')+' in the books'):'Another week down';
+  if(!parts.length) return lead+'.';
+  return lead+' — '+parts.slice(0,3).join(', ')+'.';
+}
 function renderHomeRecap(){
   const lead = document.getElementById('home-lead');
   const inner = document.getElementById('home-lead-inner');
@@ -10159,7 +10170,7 @@ function renderHomeRecap(){
   inner.innerHTML=
     '<div class="espn-hbar"><span class="espn-hbar-title">Weekly Recap</span><span class="espn-hbar-sub">'+r.week+(r.published?' · '+r.published:'')+'</span></div>'+
     '<h1 class="espn-headline">'+r.week+' in the books</h1>'+
-    (r.note?'<p class="espn-lede">'+r.note+'</p>':'')+
+    (()=>{const _l=(r.note&&r.note.trim())?r.note:_recapAutoSummary(r);return _l?'<p class="espn-lede">'+_l+'</p>':'';})()+
     statHtml+
     scores+
     superHtml;
