@@ -1158,6 +1158,15 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 #page-sportsbook .odds-btn:hover{border-color:var(--accent);color:var(--accent-light);}
 /* games board — two compact columns */
 #page-sportsbook .sb-games-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;align-items:start;}
+@media(max-width:600px){
+  #page-sportsbook .sb-games-grid{grid-template-columns:1fr 1fr;gap:8px;}
+  #page-sportsbook #sb-games-list .bet-grid-head,#page-sportsbook #sb-games-list .bet-row{grid-template-columns:1fr 46px 46px;}
+  #page-sportsbook #sb-games-list .odds-btn{font-size:10px;padding:3px 2px;min-width:0;}
+  #page-sportsbook #sb-games-list .gc-team{gap:5px;padding:5px 6px;}
+  #page-sportsbook #sb-games-list .gc-team .team-name{font-size:11px;}
+  #page-sportsbook #sb-games-list .gc-meta,#page-sportsbook #sb-games-list .gc-foot{display:none;}
+  #page-sportsbook #sb-games-list .game-card .bet-grid-head{padding:4px 6px 2px;font-size:9px;}
+}
 #page-sportsbook #sb-games-list .bet-grid-head,#page-sportsbook #sb-games-list .bet-row{grid-template-columns:1fr 74px 74px;}
 /* improved game cards: avatars + record/rank per row, slim header */
 #page-sportsbook .game-card .bet-cell.gc-team{justify-content:flex-start;gap:8px;text-align:left;padding:6px 8px;}
