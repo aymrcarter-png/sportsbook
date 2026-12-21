@@ -9886,8 +9886,10 @@ function buildRecapObject(week, note){
   const totalPaidOut = allWeekBets.filter(b=>b.status==='won').reduce((s,b)=>s+b.toWin,0);
   const totalBets = allWeekBets.length;
 
-  // League results this week
-  const weekResults = (state.leagueResults||[]).filter(r=>r.time&&new Date(r.time)>sinceDate);
+  // League results for this week (current season only; week labels repeat each season).
+  const _csr = (typeof _seasonResults==='function') ? _seasonResults() : (state.leagueResults||[]);
+  let weekResults = _csr.filter(r=>r.week===week);
+  if(!weekResults.length) weekResults = _csr.filter(r=>r.time&&new Date(r.time)>sinceDate);
 
   // Build recap object
   return {
@@ -10088,7 +10090,9 @@ function _recapAutoSummary(r){
   if(r.biggestWin) parts.push(r.biggestWin.player+' cashed the biggest ticket (+$'+(r.biggestWin.toWin||0).toLocaleString()+')');
   if(r.bestParlay) parts.push(r.bestParlay.player+' hit a '+r.bestParlay.legs+'-leg parlay');
   if(r.hotStreak) parts.push(r.hotStreak.name+' is riding a '+r.hotStreak.streak+'-win heater');
-  let _wrg=r.weekResults||[];const _wrgm=_wrg.filter(x=>x.week&&r.week&&x.week===r.week);if(_wrgm.length)_wrg=_wrgm;
+  let _wrg=[];
+  if(typeof _seasonResults==='function' && r.week){ _wrg=_seasonResults().filter(x=>x.week===r.week); }
+  if(!_wrg.length){ _wrg=(r.weekResults||[]).filter(x=>x.week&&r.week&&x.week===r.week); }
   const games=_wrg.length;
   const lead = games?(games+' game'+(games!==1?'s':'')+' in the books'):'Another week down';
   if(!parts.length) return lead+'.';
@@ -10136,11 +10140,12 @@ function renderHomeRecap(){
 
   lead.style.display='block';
 
-  // Scoreboard strip — this week's game results only (fall back to all if none are week-tagged)
+  // Scoreboard strip — only the recap week's games, current season only
+  // (week labels repeat each season, so filter by current-season results for that week).
   let scores='';
-  let _wr=r.weekResults||[];
-  const _wrMatch=_wr.filter(x=>x.week&&r.week&&x.week===r.week);
-  if(_wrMatch.length)_wr=_wrMatch;
+  let _wr=[];
+  if(typeof _seasonResults==='function' && r.week){ _wr=_seasonResults().filter(x=>x.week===r.week); }
+  if(!_wr.length){ _wr=(r.weekResults||[]).filter(x=>x.week&&r.week&&x.week===r.week); if(!_wr.length)_wr=r.weekResults||[]; }
   if(_wr.length){
     scores='<div class="espn-scorestrip">'+_wr.map(res=>{
       const hasScore = res.winnerScore!=null;
