@@ -9846,9 +9846,20 @@ function buildRecapObject(week, note){
 
   const players = state.names.filter(n=>n!=='__admin__'&&state.players[n]);
 
+  // Scope recap stats to the CURRENT SEASON only. Bets carry no season, so derive it
+  // from the bet's game (gameId) or its parlay legs' games; game bets from other seasons
+  // are excluded. Pure prop bets with no game link stay (bounded by the time window).
+  const _cs=_curSeason();
+  const _seasonGameIds=new Set((state.games||[]).filter(g=>(g.season||'Season 1')===_cs).map(g=>String(g.id)));
+  const _betInSeason=b=>{
+    if(b.gameId!=null) return _seasonGameIds.has(String(b.gameId));
+    if(b.legs&&b.legs.length){ const gl=b.legs.filter(l=>l.gameId!=null); if(gl.length) return gl.some(l=>_seasonGameIds.has(String(l.gameId))); }
+    return true;
+  };
+
   // Per-player bet stats this week
   const bettorStats = players.map(name=>{
-    const weekBets = state.bets.filter(b=>b.player===name&&(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate);
+    const weekBets = state.bets.filter(b=>b.player===name&&(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b));
     const won = weekBets.filter(b=>b.status==='won');
     const lost = weekBets.filter(b=>b.status==='lost');
     const profit = won.reduce((s,b)=>s+b.toWin,0) - lost.reduce((s,b)=>s+b.wager,0);
@@ -9860,28 +9871,28 @@ function buildRecapObject(week, note){
   const worstBettor = bettorStats.length ? [...bettorStats].sort((a,b)=>a.profit-b.profit)[0] : null;
 
   // Biggest single win
-  const allWonBets = state.bets.filter(b=>b.status==='won'&&!b.isParlay&&b.time&&new Date(b.time)>sinceDate).sort((a,b)=>b.toWin-a.toWin);
+  const allWonBets = state.bets.filter(b=>b.status==='won'&&!b.isParlay&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b)).sort((a,b)=>b.toWin-a.toWin);
   const biggestWin = allWonBets.length ? allWonBets[0] : null;
 
   // Worst beat — lost by most (highest wager lost)
-  const allLostBets = state.bets.filter(b=>b.status==='lost'&&b.time&&new Date(b.time)>sinceDate).sort((a,b)=>b.wager-a.wager);
+  const allLostBets = state.bets.filter(b=>b.status==='lost'&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b)).sort((a,b)=>b.wager-a.wager);
   const worstBeat = allLostBets.length ? allLostBets[0] : null;
 
   // Best parlay hit
-  const wonParlays = state.bets.filter(b=>b.isParlay&&b.status==='won'&&b.time&&new Date(b.time)>sinceDate).sort((a,b)=>b.toWin-a.toWin);
+  const wonParlays = state.bets.filter(b=>b.isParlay&&b.status==='won'&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b)).sort((a,b)=>b.toWin-a.toWin);
   const bestParlay = wonParlays.length ? wonParlays[0] : null;
 
   // Hot streak — most consecutive wins
   let hotStreak = null;
   players.forEach(name=>{
-    const settled = state.bets.filter(b=>b.player===name&&(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate).sort((a,b)=>new Date(a.time)-new Date(b.time));
+    const settled = state.bets.filter(b=>b.player===name&&(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b)).sort((a,b)=>new Date(a.time)-new Date(b.time));
     let streak=0, maxStreak=0;
     settled.forEach(b=>{if(b.status==='won'){streak++;maxStreak=Math.max(maxStreak,streak);}else streak=0;});
     if(maxStreak>=2&&(!hotStreak||maxStreak>hotStreak.streak)) hotStreak={name,streak:maxStreak};
   });
 
   // Overall week stats
-  const allWeekBets = state.bets.filter(b=>(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate);
+  const allWeekBets = state.bets.filter(b=>(b.status==='won'||b.status==='lost')&&b.time&&new Date(b.time)>sinceDate&&_betInSeason(b));
   const totalWagered = allWeekBets.reduce((s,b)=>s+b.wager,0);
   const totalPaidOut = allWeekBets.filter(b=>b.status==='won').reduce((s,b)=>s+b.toWin,0);
   const totalBets = allWeekBets.length;
