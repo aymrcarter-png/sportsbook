@@ -1131,6 +1131,13 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 #page-sportsbook .bet-slip{background:var(--panel);border:1px solid var(--line);border-radius:8px;}
 #page-sportsbook .glogin{background:var(--panel);border:1px solid var(--line);border-radius:10px;}
 #page-sportsbook .glogin-title{font-family:'Fraunces',serif;color:var(--ink);}
+/* admin sub-tabs → ESPN underline style */
+#page-sportsbook .admin-tab{background:transparent;border:none;border-bottom:3px solid transparent;border-radius:0;color:var(--ink-dim);font-weight:700;font-size:13px;padding:7px 11px;transition:color .15s,border-color .15s;}
+#page-sportsbook .admin-tab:hover{color:var(--ink);background:transparent;}
+#page-sportsbook .admin-tab.active{background:transparent;color:var(--accent-light);border-bottom-color:var(--accent);}
+#page-sportsbook .admin-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:2px;border-bottom:1px solid var(--line);margin-bottom:1.25rem;}
+#page-sportsbook .admin-tab-sep{width:1px;height:18px;background:var(--line);margin:0 10px;flex-shrink:0;}
+#page-sportsbook .lock-screen .gfield label{justify-content:center;}
 /* odds buttons */
 #page-sportsbook .odds-btn{border:1px solid var(--line);border-radius:5px;color:var(--ink);}
 #page-sportsbook .odds-btn:hover{border-color:var(--accent);color:var(--accent-light);}
@@ -1723,7 +1730,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
       </div>
 
       <div id="sb-tab-mybets" class="gsection">
-        <div class="mybets-cols" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;">
+        <div class="mybets-cols" style="display:grid;grid-template-columns:1fr;gap:1.5rem;align-items:start;">
           <div>
             <div class="gsec-header mybets-desktop-hdr">My Bets</div>
             <button class="mybets-mobile-btn" onclick="sbToggleMyBets()">
@@ -1740,12 +1747,6 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
               <div id="sb-my-bets"></div>
               <div id="sb-no-bets" class="gempty" style="display:none;">No bets placed yet.</div>
             </div>
-          </div>
-          <div>
-            <div class="gsec-header">Tail a Bet</div>
-            <p style="font-size:13px;color:var(--cream-dark);margin-bottom:1rem;">Copy another player's open bet at the same odds.</p>
-            <div id="sb-community-bets"></div>
-            <div id="sb-no-community-bets" class="gempty" style="display:none;">No open bets from other players right now.</div>
           </div>
         </div>
       </div>
@@ -1794,15 +1795,16 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
           </div>
           <div class="admin-tabs">
             <button class="admin-tab active" onclick="sbShowAdminTab('add',this)">Add game</button>
-          <button class="admin-tab" onclick="sbShowAdminTab('props',this)">Props</button>
-          <button class="admin-tab" onclick="sbShowAdminTab('bulk-settle',this)">Bulk settle</button>
-          <button class="admin-tab" onclick="sbShowAdminTab('bulk',this)">Bulk import</button>
+            <button class="admin-tab" onclick="sbShowAdminTab('bulk',this)">Bulk import</button>
             <button class="admin-tab" onclick="sbShowAdminTab('settle',this)">Settle</button>
             <button class="admin-tab" onclick="sbShowAdminTab('settled',this)">Settled games</button>
+            <span class="admin-tab-sep"></span>
+            <button class="admin-tab" onclick="sbShowAdminTab('props',this)">Props</button>
+            <span class="admin-tab-sep"></span>
             <button class="admin-tab" onclick="sbShowAdminTab('history',this)">Bet history</button>
             <button class="admin-tab" onclick="sbShowAdminTab('summary',this)">Summary</button>
+            <span class="admin-tab-sep"></span>
             <button class="admin-tab" onclick="sbShowAdminTab('players',this)">Players</button>
-            <button class="admin-tab" onclick="sbShowAdminTab('challenges',this)">Challenges</button>
           </div>
           <div id="sb-admin-bulk" class="admin-section">
             <div class="gcard" style="margin-bottom:12px;">
@@ -1965,17 +1967,6 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
             </div>
           </div>
 
-<div id="sb-admin-bulk-settle" class="admin-section">
-            <div class="gcard">
-              <p style="font-size:13px;color:var(--cream-dark);margin-bottom:1rem;">Enter final scores for all open games and settle everything at once.</p>
-              <div id="bs-games-list"></div>
-              <div id="bs-no-games" class="gempty" style="display:none;">No open games to settle.</div>
-              <div id="bs-actions" style="display:none;margin-top:1rem;">
-                <button class="gbtn" onclick="bsSettleAll()">&#9989; Settle all games</button>
-                <p id="bs-msg" class="gmsg"></p>
-              </div>
-            </div>
-          </div>
           <div id="sb-admin-add" class="admin-section active">
             <div class="gcard">
               <div style="margin-bottom:14px;">
@@ -2121,12 +2112,9 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 
             <div class="gcard" style="padding:0.75rem 1.25rem;">
               <p style="font-size:13px;font-weight:500;color:var(--gold-light);margin-bottom:8px;">All players</p>
+              <input type="text" id="sb-admin-player-search" oninput="sbRenderPlayers()" placeholder="Search players…" style="margin-bottom:10px;"/>
               <div id="sb-admin-players-list"></div>
             </div>
-          </div>
-          <div id="sb-admin-challenges" class="admin-section">
-            <div class="gsec-header">Challenges</div>
-            <div id="sb-admin-challenges-list"><p style="font-size:13px;color:rgba(201,168,76,0.4);font-style:italic;">No challenges yet.</p></div>
           </div>
         </div>
       </div>
@@ -7842,7 +7830,11 @@ function sbRenderPlayers(){
     return;
   }
   if(!state.players) state.players={};
-  c.innerHTML=[...state.names].sort().map(n=>{
+  const _pq=(document.getElementById('sb-admin-player-search')?.value||'').trim().toLowerCase();
+  let _pnames=[...state.names].sort();
+  if(_pq) _pnames=_pnames.filter(n=>n.toLowerCase().includes(_pq));
+  if(!_pnames.length){c.innerHTML='<p style="font-size:13px;color:rgba(201,168,76,0.4);font-style:italic;">No players match your search.</p>';return;}
+  c.innerHTML=_pnames.map(n=>{
     if(!state.players[n]) state.players[n]={balance:500,password:null};
     const p=state.players[n],hasPw=p&&p.password;
     const col=playerColor(n);
