@@ -1459,7 +1459,7 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
           <select id="home-bf-status" onchange="renderHomeBetFeed()" style="background:#0d220d;border:1px solid rgba(201,168,76,.2);border-radius:6px;color:#e8dcc8;font-family:'Barlow Condensed',sans-serif;font-size:12px;padding:4px 8px;"><option value="">All</option><option value="open">Open</option><option value="won">Won</option><option value="lost">Lost</option></select>
           <select id="home-bf-type" onchange="renderHomeBetFeed()" style="background:#0d220d;border:1px solid rgba(201,168,76,.2);border-radius:6px;color:#e8dcc8;font-family:'Barlow Condensed',sans-serif;font-size:12px;padding:4px 8px;"><option value="">All types</option><option value="parlay">Parlays</option><option value="single">Singles</option></select>
         </div>
-        <div id="home-bf-list" style="flex:1 1 auto;min-height:300px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.3) transparent;"></div>
+        <div id="home-bf-list" style="flex:1 1 0;min-height:240px;max-height:calc(100vh - 200px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(201,168,76,.3) transparent;"></div>
         <div id="home-bf-empty" style="font-size:13px;color:rgba(201,168,76,0.3);font-style:italic;display:none;">No bets yet.</div>
       </div>
 
