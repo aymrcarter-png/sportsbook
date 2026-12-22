@@ -1094,6 +1094,18 @@ footer{position:relative;z-index:1;background:rgba(0,0,0,0.5);border-top:1px sol
 .hub-chip:hover{background:rgba(76,175,106,.24);}
 .hub-login-msg{font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-dim);}
 .home-userbar.logged-out .hub-in{justify-content:space-between;}
+/* Hall of Fame — trophy case */
+.hof-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:4px;}
+.hof-card{position:relative;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:18px 14px 14px;text-align:center;transition:border-color .15s,transform .15s;}
+.hof-card:hover{border-color:var(--accent);transform:translateY(-3px);}
+.hof-card.reigning{border-color:var(--accent);background:linear-gradient(180deg,rgba(201,168,76,.14),var(--panel-2));box-shadow:0 0 0 1px rgba(201,168,76,.25);}
+.hof-trophy{filter:drop-shadow(0 2px 6px rgba(201,168,76,.3));}
+.hof-avatar{display:flex;justify-content:center;margin-top:4px;}
+.hof-name{font-family:'Fraunces',serif;font-size:16px;font-weight:700;color:var(--ink);margin-top:10px;letter-spacing:-.01em;}
+.hof-count{display:inline-block;margin-top:7px;font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#17140a;background:var(--accent);border-radius:999px;padding:3px 11px;}
+.hof-seasons{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:9px;}
+.hof-season{font-family:'Barlow Condensed',sans-serif;font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:4px;padding:2px 7px;}
+.hof-reign-tag{position:absolute;top:8px;right:10px;font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-light);}
 @media(max-width:600px){.hub-in{gap:16px;}.hub-spacer{display:none;}.hub-in .btn-gold{width:100%;text-align:center;justify-content:center;}}
 /* ===== DASHBOARD — masonry-packed modules (no gaps regardless of what's visible) ===== */
 .dash{column-count:2;column-gap:14px;max-width:1120px;margin:0 auto;padding:1.1rem 1.25rem 2.5rem;}
@@ -11228,36 +11240,37 @@ function renderHomeHof(){
   }
   if(empty) empty.style.display='none';
 
+  // Reigning champ = winner of the most recent season (allChamps is newest-first)
+  const reigningName = allChamps[0] ? (allChamps[0].name||allChamps[0].player||'Unknown') : null;
+
   // Group by player name - one card per person, list all seasons
   const grouped = {};
   allChamps.forEach(c=>{
     const name = c.name||c.player||'Unknown';
-    if(!grouped[name]) grouped[name] = {name, seasons:[], records:[]};
+    if(!grouped[name]) grouped[name] = {name, seasons:[]};
     grouped[name].seasons.push(c.season||'Champion');
-    if(c.record) grouped[name].records.push(c.record);
   });
 
   const players = Object.values(grouped);
   // Sort: most championships first
   players.sort((a,b)=>b.seasons.length - a.seasons.length);
 
-  const getMedal = (count) => count>=3?'🏆':count===2?'🥈':'🥇';
+  const trophy = '<svg class="hof-trophy" width="30" height="30" viewBox="0 0 512 512" fill="#e8c96a"><path d="M400 0H112v32H48v96c0 53 43 96 96 96h7.6c17 40 53 69 96.4 76v44h-48c-26.5 0-48 21.5-48 48v16h224v-16c0-26.5-21.5-48-48-48h-48v-44c43.4-7 79.4-36 96.4-76H368c53 0 96-43 96-96V32h-64V0zM112 160c-17.6 0-32-14.4-32-32V96h32v64zm320-32c0 17.6-14.4 32-32 32V96h32v32z"/></svg>';
 
-  list.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-    ${players.map(p=>{
-      const count = p.seasons.length;
-      const medal = getMedal(count);
-      const seasonsHtml = p.seasons.map(s=>`<div style="font-size:11px;color:rgba(201,168,76,.55);">${s}</div>`).join('');
-      const champBadge = count>1?`<div style="font-size:11px;font-weight:700;color:#c9a84c;margin-top:4px;">${count}x Champion</div>`:'';
-      return`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:16px 14px;text-align:center;min-width:140px;max-width:170px;">
-        <div style="font-size:2rem;margin-bottom:6px;">${medal}</div>
-        <div style="display:flex;justify-content:center;">${getPlayerAvatar(p.name,56)}</div>
-        <div style="font-size:15px;font-weight:700;color:#e8dcc8;margin-top:8px;">${p.name}</div>
-        ${champBadge}
-        <div style="margin-top:6px;">${seasonsHtml}</div>
-      </div>`;
-    }).join('')}
-  </div>`;
+  list.innerHTML = '<div class="hof-grid">'+players.map(p=>{
+    const count = p.seasons.length;
+    const reigning = p.name===reigningName;
+    const countLabel = count>1 ? count+'× Champion' : 'Champion';
+    const seasons = p.seasons.map(s=>'<span class="hof-season">'+s+'</span>').join('');
+    return '<div class="hof-card'+(reigning?' reigning':'')+'">'
+      + (reigning?'<span class="hof-reign-tag">Reigning</span>':'')
+      + trophy
+      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,54)+'</div>'
+      + '<div class="hof-name">'+p.name+'</div>'
+      + '<div class="hof-count">'+countLabel+'</div>'
+      + '<div class="hof-seasons">'+seasons+'</div>'
+    + '</div>';
+  }).join('')+'</div>';
 }
 function renderHomeRankings(){
   const el = document.getElementById('home-rankings-list');
@@ -13335,36 +13348,37 @@ function renderHomeHof(){
   }
   if(empty) empty.style.display='none';
 
+  // Reigning champ = winner of the most recent season (allChamps is newest-first)
+  const reigningName = allChamps[0] ? (allChamps[0].name||allChamps[0].player||'Unknown') : null;
+
   // Group by player name - one card per person, list all seasons
   const grouped = {};
   allChamps.forEach(c=>{
     const name = c.name||c.player||'Unknown';
-    if(!grouped[name]) grouped[name] = {name, seasons:[], records:[]};
+    if(!grouped[name]) grouped[name] = {name, seasons:[]};
     grouped[name].seasons.push(c.season||'Champion');
-    if(c.record) grouped[name].records.push(c.record);
   });
 
   const players = Object.values(grouped);
   // Sort: most championships first
   players.sort((a,b)=>b.seasons.length - a.seasons.length);
 
-  const getMedal = (count) => count>=3?'🏆':count===2?'🥈':'🥇';
+  const trophy = '<svg class="hof-trophy" width="30" height="30" viewBox="0 0 512 512" fill="#e8c96a"><path d="M400 0H112v32H48v96c0 53 43 96 96 96h7.6c17 40 53 69 96.4 76v44h-48c-26.5 0-48 21.5-48 48v16h224v-16c0-26.5-21.5-48-48-48h-48v-44c43.4-7 79.4-36 96.4-76H368c53 0 96-43 96-96V32h-64V0zM112 160c-17.6 0-32-14.4-32-32V96h32v64zm320-32c0 17.6-14.4 32-32 32V96h32v32z"/></svg>';
 
-  list.innerHTML = `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;">
-    ${players.map(p=>{
-      const count = p.seasons.length;
-      const medal = getMedal(count);
-      const seasonsHtml = p.seasons.map(s=>`<div style="font-size:11px;color:rgba(201,168,76,.55);">${s}</div>`).join('');
-      const champBadge = count>1?`<div style="font-size:11px;font-weight:700;color:#c9a84c;margin-top:4px;">${count}x Champion</div>`:'';
-      return`<div style="background:rgba(0,0,0,.3);border:1px solid rgba(201,168,76,.2);border-radius:10px;padding:16px 14px;text-align:center;min-width:140px;max-width:170px;">
-        <div style="font-size:2rem;margin-bottom:6px;">${medal}</div>
-        <div style="display:flex;justify-content:center;">${getPlayerAvatar(p.name,56)}</div>
-        <div style="font-size:15px;font-weight:700;color:#e8dcc8;margin-top:8px;">${p.name}</div>
-        ${champBadge}
-        <div style="margin-top:6px;">${seasonsHtml}</div>
-      </div>`;
-    }).join('')}
-  </div>`;
+  list.innerHTML = '<div class="hof-grid">'+players.map(p=>{
+    const count = p.seasons.length;
+    const reigning = p.name===reigningName;
+    const countLabel = count>1 ? count+'× Champion' : 'Champion';
+    const seasons = p.seasons.map(s=>'<span class="hof-season">'+s+'</span>').join('');
+    return '<div class="hof-card'+(reigning?' reigning':'')+'">'
+      + (reigning?'<span class="hof-reign-tag">Reigning</span>':'')
+      + trophy
+      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,54)+'</div>'
+      + '<div class="hof-name">'+p.name+'</div>'
+      + '<div class="hof-count">'+countLabel+'</div>'
+      + '<div class="hof-seasons">'+seasons+'</div>'
+    + '</div>';
+  }).join('')+'</div>';
 }
 
 function propToggleType(){
