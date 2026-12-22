@@ -11255,8 +11255,6 @@ function renderHomeHof(){
   // Sort: most championships first
   players.sort((a,b)=>b.seasons.length - a.seasons.length);
 
-  const trophy = '<svg class="hof-trophy" width="30" height="30" viewBox="0 0 512 512" fill="#e8c96a"><path d="M400 0H112v32H48v96c0 53 43 96 96 96h7.6c17 40 53 69 96.4 76v44h-48c-26.5 0-48 21.5-48 48v16h224v-16c0-26.5-21.5-48-48-48h-48v-44c43.4-7 79.4-36 96.4-76H368c53 0 96-43 96-96V32h-64V0zM112 160c-17.6 0-32-14.4-32-32V96h32v64zm320-32c0 17.6-14.4 32-32 32V96h32v32z"/></svg>';
-
   list.innerHTML = '<div class="hof-grid">'+players.map(p=>{
     const count = p.seasons.length;
     const reigning = p.name===reigningName;
@@ -11264,8 +11262,7 @@ function renderHomeHof(){
     const seasons = p.seasons.map(s=>'<span class="hof-season">'+s+'</span>').join('');
     return '<div class="hof-card'+(reigning?' reigning':'')+'">'
       + (reigning?'<span class="hof-reign-tag">Reigning</span>':'')
-      + trophy
-      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,54)+'</div>'
+      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,56)+'</div>'
       + '<div class="hof-name">'+p.name+'</div>'
       + '<div class="hof-count">'+countLabel+'</div>'
       + '<div class="hof-seasons">'+seasons+'</div>'
@@ -13363,8 +13360,6 @@ function renderHomeHof(){
   // Sort: most championships first
   players.sort((a,b)=>b.seasons.length - a.seasons.length);
 
-  const trophy = '<svg class="hof-trophy" width="30" height="30" viewBox="0 0 512 512" fill="#e8c96a"><path d="M400 0H112v32H48v96c0 53 43 96 96 96h7.6c17 40 53 69 96.4 76v44h-48c-26.5 0-48 21.5-48 48v16h224v-16c0-26.5-21.5-48-48-48h-48v-44c43.4-7 79.4-36 96.4-76H368c53 0 96-43 96-96V32h-64V0zM112 160c-17.6 0-32-14.4-32-32V96h32v64zm320-32c0 17.6-14.4 32-32 32V96h32v32z"/></svg>';
-
   list.innerHTML = '<div class="hof-grid">'+players.map(p=>{
     const count = p.seasons.length;
     const reigning = p.name===reigningName;
@@ -13372,8 +13367,7 @@ function renderHomeHof(){
     const seasons = p.seasons.map(s=>'<span class="hof-season">'+s+'</span>').join('');
     return '<div class="hof-card'+(reigning?' reigning':'')+'">'
       + (reigning?'<span class="hof-reign-tag">Reigning</span>':'')
-      + trophy
-      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,54)+'</div>'
+      + '<div class="hof-avatar">'+getPlayerAvatar(p.name,56)+'</div>'
       + '<div class="hof-name">'+p.name+'</div>'
       + '<div class="hof-count">'+countLabel+'</div>'
       + '<div class="hof-seasons">'+seasons+'</div>'
